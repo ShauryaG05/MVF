@@ -172,6 +172,20 @@ function Header() {
         return () => window.removeEventListener("auth_state_changed", isloggedin);
     }, []);
 
+    const handleLogout = async () => {
+        try {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/logout`, {
+                method: "POST",
+                credentials: "include"
+            });
+            if (!res.ok) return;
+            localStorage.removeItem("token");
+            window.dispatchEvent(new Event("auth_state_changed"));
+        } catch (err) {
+            console.error("Logout failed:", err);
+        }
+    };
+
     const closeMobile = () => setIsMobileMenuOpen(false);
     const watchlistCount = savedWatchlist.length;
 
@@ -310,14 +324,15 @@ function Header() {
                             </button>
 
                             {loggedin ? (
-                                <Link
-                                    to="/account"
-                                    aria-label="Account"
-                                    title="Account"
-                                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/8 text-gray-200 shadow-[0_0_0_1px_rgba(255,255,255,0.12)] transition-[background-color,box-shadow,scale] duration-150 hover:bg-white/14 hover:text-white hover:shadow-[0_0_0_1px_rgba(96,165,250,0.7)] active:scale-[0.96]"
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    aria-label="Sign out"
+                                    title="Sign out"
+                                    className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-white/8 text-gray-200 shadow-[0_0_0_1px_rgba(255,255,255,0.12)] transition-[background-color,box-shadow,scale] duration-150 hover:bg-white/14 hover:text-white hover:shadow-[0_0_0_1px_rgba(96,165,250,0.7)] active:scale-[0.96]"
                                 >
-                                    <span className="material-symbols-outlined text-[22px]">person</span>
-                                </Link>
+                                    <span className="material-symbols-outlined text-[22px]">logout</span>
+                                </button>
                             ) : (
                                 <div className="hidden items-center gap-1.5 sm:flex">
                                     <Link to="/auth/login" className={ghostClass}>
@@ -419,10 +434,16 @@ function Header() {
 
                             <Stagger open={isMobileMenuOpen} index={6}>
                                 {loggedin ? (
-                                    <NavLink to="/account" onClick={closeMobile} className={mobileRow}>
-                                        <span className="material-symbols-outlined mr-2 text-[20px]">person</span>
-                                        My Account
-                                    </NavLink>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            handleLogout();
+                                            closeMobile();
+                                        }}
+                                        className={mobileButtonRow}
+                                    >
+                                        Sign Out
+                                    </button>
                                 ) : (
                                     <div className="mt-1 flex flex-col gap-2 border-t border-white/8 pt-3">
                                         <Link
