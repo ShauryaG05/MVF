@@ -84,13 +84,9 @@ function Home() {
                     return;
                 }
             }
-            else {
-                setState("error")
-                return;
-            }
+            setState("error");
         } catch {
-            setState("error")
-            return;
+            setState("error");
         }
     };
 
@@ -161,6 +157,15 @@ function Home() {
     };
 
     useEffect(() => {
+        window.addEventListener("storage", syncWatchlist);
+        window.addEventListener("watchlist_updated", syncWatchlist);
+        return () => {
+            window.removeEventListener("storage", syncWatchlist);
+            window.removeEventListener("watchlist_updated", syncWatchlist);
+        };
+    }, []);
+
+    useEffect(() => {
         
         getTrendingMovies();
         getUpcomingMovies();
@@ -193,7 +198,13 @@ function Home() {
         }
 
 
+        setActiveTrailerKey(null);
         setActiveTrailerTitle(movie.title);
+    };
+
+    const closeTrailer = () => {
+        setActiveTrailerKey(null);
+        setActiveTrailerTitle("");
     };
 
     // Filter featured titles dynamically by selected genre category
@@ -502,7 +513,7 @@ function Home() {
                                         <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                             <div
                                                 onClick={(e) => openTrailer(movies, e)}
-                                                className="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-xl hover:scale-110 transition-transform cursor-pointer"
+                                                className="pointer-events-none group-hover:pointer-events-auto w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-xl hover:scale-110 transition-transform cursor-pointer"
                                             >
                                                 <span className="material-symbols-outlined text-2xl filled text-black">play_arrow</span>
                                             </div>
@@ -634,7 +645,7 @@ function Home() {
                                         <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                             <div
                                                 onClick={(e) => openTrailer(movies, e)}
-                                                className="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-xl hover:scale-110 transition-transform cursor-pointer"
+                                                className="pointer-events-none group-hover:pointer-events-auto w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-xl hover:scale-110 transition-transform cursor-pointer"
                                             >
                                                 <span className="material-symbols-outlined text-2xl filled text-black">play_arrow</span>
                                             </div>
@@ -744,10 +755,10 @@ function Home() {
 
 
             {/* 4. TRAILER VIDEO MODAL */}
-            {activeTrailerKey && (
+            {activeTrailerTitle && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl p-4 animate-fadeIn"
-                    onClick={() => setActiveTrailerKey(null)}
+                    onClick={closeTrailer}
                 >
                     <div
                         className="w-full max-w-4xl bg-[#14151c] rounded-2xl border border-white/15 overflow-hidden shadow-2xl relative"
@@ -758,20 +769,26 @@ function Home() {
                                 {activeTrailerTitle} — Official Trailer
                             </h3>
                             <button
-                                onClick={() => setActiveTrailerKey(null)}
+                                onClick={closeTrailer}
                                 className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                             >
                                 <span className="material-symbols-outlined text-lg">close</span>
                             </button>
                         </div>
                         <div className="aspect-video w-full">
-                            <iframe
-                                className="w-full h-full"
-                                src={`https://www.youtube.com/embed/${activeTrailerKey}?autoplay=1`}
-                                title={`${activeTrailerTitle} Trailer`}
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                            />
+                            {activeTrailerKey ? (
+                                <iframe
+                                    className="w-full h-full"
+                                    src={`https://www.youtube.com/embed/${activeTrailerKey}?autoplay=1`}
+                                    title={`${activeTrailerTitle} Trailer`}
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                />
+                            ) : (
+                                <p className="flex h-full items-center justify-center p-8 text-center text-sm text-gray-300">
+                                    No trailer available for this movie.
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>
