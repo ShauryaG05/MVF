@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import Home from "./pages/home";
 import Trending from "./pages/trending";
 import Upcoming from "./pages/upcoming";
@@ -10,9 +11,22 @@ import NotFound from "./pages/notFound";
 import Signup from "./pages/signup";
 import Login from "./pages/login"
 
+// Start each new page at the top; leave back/forward navigation alone
+function ScrollToTop() {
+  const { key } = useLocation();
+  const type = useNavigationType();
+
+  useEffect(() => {
+    if (type !== "POP") window.scrollTo(0, 0);
+  }, [key, type]);
+
+  return null;
+}
+
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
