@@ -1,63 +1,66 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination, Autoplay, EffectFade } from "swiper/modules";
+import { Autoplay, EffectFade } from "swiper/modules";
 import LoadingScreen from "../components/loadingScreen";
 
-
-
-// Swiper Styles
 import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
 import "swiper/css/effect-fade";
 
-
-
 const GENRE_CATEGORIES = [
-    { id: "all", name: "All Featured", icon: "local_fire_department" },
-    { id: "28", name: "Action", icon: "bolt" },
-    { id: "878", name: "Sci-Fi", icon: "rocket_launch" },
-    { id: "12", name: "Adventure", icon: "explore" },
-    { id: "16", name: "Animation", icon: "animation" },
-    { id: "18", name: "Drama", icon: "theater_comedy" },
-    { id: "53", name: "Thriller", icon: "psychology" },
-    { id: "80", name: "Crime", icon: "local_police" },
-    { id: "9648", name: "Mystery", icon: "visibility" },
-    { id: "35", name: "Comedy", icon: "mood" }
+    { id: "all", name: "All Featured" },
+    { id: "28", name: "Action" },
+    { id: "878", name: "Sci-Fi" },
+    { id: "12", name: "Adventure" },
+    { id: "16", name: "Animation" },
+    { id: "18", name: "Drama" },
+    { id: "53", name: "Thriller" },
+    { id: "80", name: "Crime" },
+    { id: "35", name: "Comedy" },
 ];
 
-// Rich Explore Genre Showcase Cards
 const EXPLORE_GENRES = [
-    { id: 28, name: "Action", icon: "bolt", gradient: "from-orange-500 to-red-600", count: "120+ Films" },
-    { id: 878, name: "Sci-Fi", icon: "rocket_launch", gradient: "from-cyan-500 to-blue-600", count: "95+ Films" },
-    { id: 12, name: "Adventure", icon: "explore", gradient: "from-amber-400 to-orange-500", count: "80+ Films" },
-    { id: 16, name: "Animation", icon: "animation", gradient: "from-pink-500 to-purple-600", count: "65+ Films" },
-    { id: 18, name: "Drama", icon: "theater_comedy", gradient: "from-violet-500 to-indigo-600", count: "150+ Films" },
-    { id: 53, name: "Thriller", icon: "psychology", gradient: "from-red-600 to-zinc-800", count: "110+ Films" },
-    { id: 80, name: "Crime", icon: "local_police", gradient: "from-emerald-500 to-teal-700", count: "70+ Films" },
-    { id: 35, name: "Comedy", icon: "mood", gradient: "from-yellow-400 to-amber-600", count: "85+ Films" }
+    { id: 28, name: "Action", count: "120+ FILMS", desc: "High-velocity theatrical tentpoles and kinetic stunt cinema." },
+    { id: 878, name: "Sci-Fi", count: "95+ FILMS", desc: "Speculative futures, orbital epics, and hard science fiction." },
+    { id: 18, name: "Drama", count: "150+ FILMS", desc: "Character-driven studies and prestige awards contenders." },
+    { id: 53, name: "Thriller", count: "110+ FILMS", desc: "Precision suspense, mystery, and psychological tension." },
+];
+
+const EDITORIAL_NOTES = [
+    {
+        source: "THEATRICAL INDEX",
+        quote: "Opening-weekend velocity remains the single strongest leading indicator of long-tail word-of-mouth performance across international markets.",
+        author: "Box Office Research Desk",
+        role: "Weekly Forecast Brief",
+    },
+    {
+        source: "AUDIENCE SENTIMENT",
+        quote: "Genre cross-pollination in mid-budget originals has outperformed franchise sequels in viewer retention throughout the current quarter.",
+        author: "Editorial Analysis Group",
+        role: "Quarterly Cinema Report",
+    },
+    {
+        source: "PREMIERE CALENDAR",
+        quote: "Staggered festival rollouts continue to build measurable pre-release awareness three weeks ahead of wide domestic distribution.",
+        author: "Distribution Tracking",
+        role: "Release Strategy Note",
+    },
 ];
 
 function Home() {
     const [movies, setMovies] = useState([]);
     const [trendingMovies, setTrendingMovies] = useState([]);
     const [upcomingMovies, setUpcomingMovies] = useState([]);
-    const [state, setState] = useState("loading"); // loading, found, error
+    const [state, setState] = useState("loading");
     const [selectedGenre, setSelectedGenre] = useState("all");
+    const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+    const [isHeroPaused, setIsHeroPaused] = useState(false);
     const [activeTrailerKey, setActiveTrailerKey] = useState(null);
     const [activeTrailerTitle, setActiveTrailerTitle] = useState("");
 
-    // Swiper instance references for 100% deterministic, instant navigation control
     const heroSwiperRef = useRef(null);
-    const genreNavSwiperRef = useRef(null);
-    const featuredCardsSwiperRef = useRef(null);
-    const upcomingCardsSwiperRef = useRef(null);
-    const exploreCardsSwiperRef = useRef(null);
-
     const navigate = useNavigate();
 
-    // Lazy initialization for watchlist to prevent setState cascading effect in useEffect
     const [watchlist, setWatchlist] = useState(() => {
         try {
             const list = JSON.parse(localStorage.getItem("cineaste_watchlist") || "[]");
@@ -70,10 +73,7 @@ function Home() {
     const getTrendingMovies = async () => {
         try {
             const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4400";
-            const res = await fetch(`${backendUrl}/trending`, {
-                credentials: "include"
-            });
-
+            const res = await fetch(`${backendUrl}/trending`, { credentials: "include" });
             if (res.ok) {
                 const resData = await res.json();
                 if ((resData.success === true || resData.success === "success") && resData.data?.results?.length > 0) {
@@ -93,23 +93,17 @@ function Home() {
     const getUpcomingMovies = async () => {
         try {
             const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4400";
-            const res = await fetch(`${backendUrl}/upcoming`, {
-                credentials: "include"
-            });
-
+            const res = await fetch(`${backendUrl}/upcoming`, { credentials: "include" });
             if (res.ok) {
                 const resData = await res.json();
                 if ((resData.success === true || resData.success === "success") && resData.data?.results?.length > 0) {
                     setUpcomingMovies(resData.data.results);
-                    return;
                 }
             }
         } catch (err) {
             console.error("Failed to fetch upcoming movies:", err);
         }
     };
-
-
 
     const getImageUrl = (path, size = "original") => {
         if (!path) return "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80";
@@ -144,8 +138,8 @@ function Home() {
                         poster_path: movie.poster_path,
                         vote_average: movie.vote_average,
                         release_date: movie.release_date,
-                        genre: movie.genre_name || "Cinema"
-                    }
+                        genre: movie.genre_name || "Cinema",
+                    },
                 ];
             }
             localStorage.setItem("cineaste_watchlist", JSON.stringify(updated));
@@ -166,10 +160,8 @@ function Home() {
     }, []);
 
     useEffect(() => {
-        
         getTrendingMovies();
         getUpcomingMovies();
-        
     }, []);
 
     const openTrailer = async (movie, e) => {
@@ -179,14 +171,15 @@ function Home() {
             setActiveTrailerTitle(movie.title);
             return;
         }
-
         try {
             const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4400";
             const res = await fetch(`${backendUrl}/movie/${movie.id}`, { credentials: "include" });
             if (res.ok) {
                 const data = await res.json();
                 const videos = data.data?.videos?.results || [];
-                const official = videos.find((v) => v.site === "YouTube" && (v.type === "Trailer" || v.type === "Teaser"));
+                const official = videos.find(
+                    (v) => v.site === "YouTube" && (v.type === "Trailer" || v.type === "Teaser")
+                );
                 if (official?.key) {
                     setActiveTrailerKey(official.key);
                     setActiveTrailerTitle(movie.title);
@@ -196,8 +189,6 @@ function Home() {
         } catch (err) {
             console.error("Trailer fetch error:", err);
         }
-
-
         setActiveTrailerKey(null);
         setActiveTrailerTitle(movie.title);
     };
@@ -207,176 +198,153 @@ function Home() {
         setActiveTrailerTitle("");
     };
 
-    // Filter featured titles dynamically by selected genre category
-    const filteredMovies = movies.filter((movie) => {
+    const toggleHeroAutoplay = () => {
+        if (!heroSwiperRef.current) return;
+        if (isHeroPaused) {
+            heroSwiperRef.current.autoplay?.start();
+            setIsHeroPaused(false);
+        } else {
+            heroSwiperRef.current.autoplay?.stop();
+            setIsHeroPaused(true);
+        }
+    };
+
+    const filteredTrending = trendingMovies.filter((movie) => {
         if (selectedGenre === "all") return true;
         if (movie.genre_ids && Array.isArray(movie.genre_ids)) {
             if (movie.genre_ids.includes(Number(selectedGenre))) return true;
         }
-        const targetGenreObj = GENRE_CATEGORIES.find((g) => g.id === selectedGenre);
-        if (targetGenreObj && movie.genre_name) {
-            return movie.genre_name.toLowerCase().includes(targetGenreObj.name.toLowerCase());
+        const target = GENRE_CATEGORIES.find((g) => g.id === selectedGenre);
+        if (target && movie.genre_name) {
+            return movie.genre_name.toLowerCase().includes(target.name.toLowerCase());
         }
         return false;
     });
 
-    const displayedMovies = filteredMovies.length > 0 ? filteredMovies : movies;
-    const currentGenreObj = GENRE_CATEGORIES.find((g) => g.id === selectedGenre) || GENRE_CATEGORIES[0];
-
-
+    const displayedTrending = (filteredTrending.length > 0 ? filteredTrending : trendingMovies).slice(0, 8);
+    const spotlightMovies = movies.slice(0, 3);
+    const displayedUpcoming = upcomingMovies.slice(0, 8);
 
     if (state === "loading") {
-        return <LoadingScreen message="Loading Box Office Forecasts..." subtext="Calibrating real-time theatrical feed" />;
+        return <LoadingScreen message="Loading box office forecasts..." subtext="Calibrating live theatrical index" />;
     }
 
     if (state === "error") {
         return (
-            <div className="min-h-screen bg-[#0a0b0e] text-[#e5e2e1] flex items-center justify-center p-6">
-                <div className="w-full max-w-lg p-8 rounded-3xl bg-[#121319]/90 border border-rose-500/20 backdrop-blur-xl shadow-2xl text-center space-y-5">
-                    <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mx-auto">
-                        <span className="material-symbols-outlined text-3xl text-rose-400">cloud_off</span>
-                    </div>
+            <div className="min-h-[70vh] bg-canvas text-ink flex items-center justify-center p-6">
+                <div className="w-full max-w-lg rounded-[16px] bg-surface-card border border-hairline p-8 text-center space-y-5">
+                    <span className="material-symbols-outlined text-3xl text-ink-muted">cloud_off</span>
                     <div className="space-y-2">
-                        <h2 className="font-display text-2xl font-bold text-white tracking-tight">
-                            Unable to Fetch Movies
-                        </h2>
-                        <p className="text-xs sm:text-sm text-gray-400 max-w-md mx-auto leading-relaxed">
-                            Could not retrieve live cinema forecasts from the server. Please check your connection or server status.
+                        <h2 className="type-heading-sm text-ink">Unable to fetch film index</h2>
+                        <p className="type-body-sm text-ink-muted max-w-md mx-auto">
+                            Could not retrieve live cinema forecasts from the server. Please check your connection and try again.
                         </p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                        <button
-                            onClick={() => {
-                                setState("loading");
-                                getTrendingMovies();
-                                getUpcomingMovies();
-                            }}
-                            className="px-6 py-2.5 rounded-full bg-white text-black font-semibold text-xs sm:text-sm hover:bg-white/90 transition-all cursor-pointer active:scale-95 shadow-lg shadow-white/10"
-                        >
-                            Try Again
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setState("loading");
+                            getTrendingMovies();
+                            getUpcomingMovies();
+                        }}
+                        className="btn-primary"
+                    >
+                        Try again
+                    </button>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[#0a0b0e] text-[#e5e2e1] pb-28 selection:bg-violet-500/40 selection:text-white">
+        <div className="bg-canvas text-ink">
+            {/* 1. HERO STATEMENT (Sans-bold lead flowing into Serif sentence) */}
+            <section className="editorial-container pt-12 pb-12 md:pt-20 md:pb-16">
+                <h1 className="type-statement max-w-4xl text-ink">
+                    <span className="type-statement-sans">Film research and forecasts </span>
+                    <span className="type-statement-serif">
+                        that put box office clarity, audience sentiment, and theatrical timing at the center.
+                    </span>
+                </h1>
+            </section>
 
-            {/* 1. CINEMATIC HERO CAROUSEL SECTION */}
-            <section className="relative w-full overflow-hidden group/hero">
+            {/* 2. MEDIA HERO (Full-width dark band with display-serif title & light/graphite controls) */}
+            <section className="relative w-full bg-surface-dark text-on-primary overflow-hidden">
                 <Swiper
-                    modules={[Navigation, Pagination, Autoplay, EffectFade]}
+                    modules={[Autoplay, EffectFade]}
                     effect="fade"
-                    speed={800}
+                    speed={700}
                     autoplay={{
-                        delay: 6000,
+                        delay: 6500,
                         disableOnInteraction: false,
-                        pauseOnMouseEnter: true
-                    }}
-                    pagination={{
-                        clickable: true,
-                        el: ".hero-swiper-pagination",
-                        bulletClass: "hero-bullet inline-block w-2.5 h-2.5 rounded-full bg-white/30 cursor-pointer transition-all duration-300",
-                        bulletActiveClass: "!w-8 !bg-white !rounded-full shadow-lg shadow-white/30"
                     }}
                     loop={movies.length > 1}
                     onSwiper={(swiper) => {
                         heroSwiperRef.current = swiper;
                     }}
-                    className="w-full h-[78vh] min-h-150"
+                    onSlideChange={(swiper) => {
+                        setActiveSlideIndex(swiper.realIndex);
+                    }}
+                    className="w-full h-[68vh] min-h-[480px] max-h-[680px]"
                 >
                     {movies.map((movie) => {
                         const backdrop = getImageUrl(movie.backdrop_path, "original");
                         const rating = movie.vote_average ? Number(movie.vote_average).toFixed(1) : "8.5";
-                        const year = movie.release_date ? movie.release_date.split("-")[0] : "2024";
-                        const genre = movie.genre_name || (GENRE_CATEGORIES.find((g) => g.id === String(movie.genre_ids?.[0]))?.name) || "Cinema";
-                        const hype = movie.hype_score || `${Math.min(99, Math.round((movie.vote_average || 8) * 10 + 5))}%`;
-                        const runtime = movie.runtime || "2h 15m";
+                        const year = movie.release_date ? movie.release_date.split("-")[0] : "2025";
+                        const genre =
+                            movie.genre_name ||
+                            GENRE_CATEGORIES.find((g) => g.id === String(movie.genre_ids?.[0]))?.name ||
+                            "Cinema";
                         const isSaved = watchlist.includes(movie.id);
 
                         return (
-                            <SwiperSlide key={movie.id} className="relative w-full h-full bg-[#0e0f14]">
-                                {/* Background Image */}
+                            <SwiperSlide key={movie.id} className="relative w-full h-full bg-surface-dark">
                                 <div
-                                    className="absolute inset-0 w-full h-full bg-cover bg-center transition-transform duration-1000 ease-out"
+                                    className="absolute inset-0 w-full h-full bg-cover bg-center opacity-50"
                                     style={{ backgroundImage: `url('${backdrop}')` }}
                                 />
+                                <div className="absolute inset-0 bg-gradient-to-t from-surface-dark via-surface-dark/55 to-surface-dark/30" />
 
-                                {/* Multi-layer gradient overlays for depth and legibility */}
-                                <div className="absolute inset-0 bg-linear-to-t from-[#0a0b0e] via-[#0a0b0e]/60 to-black/30" />
-                                <div className="absolute inset-0 bg-linear-to-r from-[#0a0b0e] via-[#0a0b0e]/75 to-transparent w-full lg:w-3/4" />
-                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(99,102,241,0.18),transparent_60%)] pointer-events-none" />
-
-                                {/* Slide Content Overlay */}
-                                <div className="relative z-10 max-w-7xl mx-auto h-full px-6 sm:px-10 md:px-14 flex flex-col justify-end pb-16 md:pb-20">
-                                    <div className="max-w-2xl space-y-4 animate-fadeIn">
-
-                                        {/* Metadata Pills */}
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-500/40 text-violet-300 text-xs font-bold backdrop-blur-md">
-                                                <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse" />
-                                                {hype} Hype Index
+                                <div className="relative z-10 editorial-container h-full flex flex-col justify-end pb-14 md:pb-16">
+                                    <div className="max-w-3xl space-y-5">
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <span className="type-mono-xs text-ink-faint">
+                                                FEATURED RELEASE · {genre.toUpperCase()} · {year}
                                             </span>
-
-                                            <span className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-gray-200 backdrop-blur-md">
-                                                {genre}
-                                            </span>
-
-                                            <span className="px-2.5 py-0.5 rounded bg-white/5 border border-white/10 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                                                4K • HDR
-                                            </span>
-
-                                            <span className="text-xs font-semibold text-amber-300 flex items-center gap-1 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
-                                                <span className="material-symbols-outlined text-sm filled text-amber-400">star</span>
-                                                {rating}
-                                            </span>
-
-                                            <span className="text-xs font-medium text-gray-400">
-                                                {year} • {runtime}
+                                            <span className="type-mono-xs text-on-primary/80">
+                                                RATING {rating}
                                             </span>
                                         </div>
 
-                                        {/* Movie Title */}
-                                        <h1 className="font-display font-extrabold text-3xl sm:text-5xl md:text-6xl text-white tracking-tight leading-tight drop-shadow-xl">
+                                        <h2 className="type-display-serif text-on-primary">
                                             {movie.title}
-                                        </h1>
+                                        </h2>
 
-                                        {/* Overview */}
-                                        <p className="text-sm sm:text-base text-gray-300 line-clamp-3 leading-relaxed max-w-xl drop-shadow-md">
+                                        <p className="type-lead-serif text-on-primary/85 line-clamp-2 max-w-2xl">
                                             {movie.overview}
                                         </p>
 
-                                        {/* Action Buttons */}
-                                        <div className="flex flex-wrap items-center gap-3 pt-3">
+                                        <div className="flex flex-wrap items-center gap-3 pt-2">
                                             <button
-                                                onClick={(e) => openTrailer(movie, e)}
-                                                className="bg-white text-black hover:bg-white/90 font-semibold text-xs sm:text-sm px-6 py-3 rounded-full transition-all shadow-lg shadow-white/10 hover:shadow-white/20 active:scale-95 flex items-center gap-2 cursor-pointer font-sans"
-                                            >
-                                                <span className="material-symbols-outlined filled text-lg text-black">play_arrow</span>
-                                                Watch Trailer
-                                            </button>
-
-                                            <button
+                                                type="button"
                                                 onClick={() => navigate(`/movie/${movie.id}`)}
-                                                className="bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs sm:text-sm px-5 py-3 rounded-full transition-all active:scale-95 flex items-center gap-2 cursor-pointer backdrop-blur-md"
+                                                className="btn-light"
                                             >
-                                                <span className="material-symbols-outlined text-base text-violet-400">info</span>
-                                                View Details
+                                                Read forecast
                                             </button>
-
                                             <button
-                                                onClick={(e) => toggleWatchlist(movie, e)}
-                                                className={`font-semibold text-xs sm:text-sm px-5 py-3 rounded-full transition-all active:scale-95 flex items-center gap-2 cursor-pointer backdrop-blur-md ${isSaved
-                                                    ? "bg-violet-600/40 border border-violet-400/60 text-violet-200"
-                                                    : "bg-white/5 border border-white/15 text-gray-200 hover:bg-white/10"
-                                                    }`}
+                                                type="button"
+                                                onClick={(e) => openTrailer(movie, e)}
+                                                className="btn-graphite"
                                             >
-                                                <span className="material-symbols-outlined text-base">
-                                                    {isSaved ? "check" : "bookmark_add"}
-                                                </span>
-                                                {isSaved ? "Saved" : "Watchlist"}
+                                                Watch trailer
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => toggleWatchlist(movie, e)}
+                                                className="btn-graphite"
+                                            >
+                                                {isSaved ? "In watchlist" : "Save to watchlist"}
                                             </button>
                                         </div>
                                     </div>
@@ -386,396 +354,322 @@ function Home() {
                     })}
                 </Swiper>
 
-                {/* Left / Right Hero Carousel Controls */}
-                <button
-                    onClick={() => heroSwiperRef.current?.slidePrev()}
-                    aria-label="Previous Slide"
-                    className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/40 hover:bg-black/80 border border-white/15 hover:border-white/30 text-white flex items-center justify-center transition-all duration-300 backdrop-blur-xl opacity-0 group-hover/hero:opacity-100 hover:scale-105 active:scale-95 cursor-pointer"
-                >
-                    <span className="material-symbols-outlined text-2xl">chevron_left</span>
-                </button>
-
-                <button
-                    onClick={() => heroSwiperRef.current?.slideNext()}
-                    aria-label="Next Slide"
-                    className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/40 hover:bg-black/80 border border-white/15 hover:border-white/30 text-white flex items-center justify-center transition-all duration-300 backdrop-blur-xl opacity-0 group-hover/hero:opacity-100 hover:scale-105 active:scale-95 cursor-pointer"
-                >
-                    <span className="material-symbols-outlined text-2xl">chevron_right</span>
-                </button>
-
-
-                <div className="hero-swiper-pagination absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 backdrop-blur-md border border-white/10" />
+                {/* Bottom-right media controls + 01 / 08 counter */}
+                <div className="absolute bottom-4 right-4 md:bottom-6 md:right-8 z-20 flex items-center gap-2">
+                    <span className="type-mono-xs text-ink-faint mr-2">
+                        {String(activeSlideIndex + 1).padStart(2, "0")} / {String(movies.length).padStart(2, "0")}
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => heroSwiperRef.current?.slidePrev()}
+                        aria-label="Previous featured film"
+                        className="btn-media-control"
+                    >
+                        <span className="material-symbols-outlined text-[18px]">chevron_left</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={toggleHeroAutoplay}
+                        aria-label={isHeroPaused ? "Play carousel" : "Pause carousel"}
+                        className="btn-media-control"
+                    >
+                        <span className="material-symbols-outlined text-[18px]">
+                            {isHeroPaused ? "play_arrow" : "pause"}
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => heroSwiperRef.current?.slideNext()}
+                        aria-label="Next featured film"
+                        className="btn-media-control"
+                    >
+                        <span className="material-symbols-outlined text-[18px]">chevron_right</span>
+                    </button>
+                </div>
             </section>
 
-
-          
-            <section className="max-w-7xl mx-auto px-6 sm:px-10 md:px-14 pt-14 space-y-7">
-
-
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div>
-                        
-                        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                            Trending Movies
-                        </h2>
-                        <p className="text-xs text-gray-400 mt-1">
-                            Showing {displayedMovies.length} curated {currentGenreObj.name} cinematic selections
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-3 self-end sm:self-auto">
-                        {selectedGenre !== "all" && (
-                            <button
-                                onClick={() => navigate(`/genre/${selectedGenre}?name=${encodeURIComponent(currentGenreObj.name)}`)}
-                                className="text-xs font-semibold text-violet-400 hover:text-violet-300 flex items-center gap-1 transition-colors cursor-pointer"
-                            >
-                                Full {currentGenreObj.name} Page
-                                <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                            </button>
-                        )}
-
-                        {/* Featured Carousel Navigation Controls */}
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => featuredCardsSwiperRef.current?.slidePrev()}
-                                aria-label="Scroll left"
-                                className="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-xs"
-                            >
-                                <span className="material-symbols-outlined text-lg">chevron_left</span>
-                            </button>
-                            <button
-                                onClick={() => featuredCardsSwiperRef.current?.slideNext()}
-                                aria-label="Scroll right"
-                                className="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-xs"
-                            >
-                                <span className="material-symbols-outlined text-lg">chevron_right</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <Swiper
-                    onSwiper={(swiper) => {
-                        featuredCardsSwiperRef.current = swiper;
-                    }}
-                    spaceBetween={20}
-                    slidesPerView={2}
-                    breakpoints={{
-                        640: { slidesPerView: 3, spaceBetween: 20 },
-                        768: { slidesPerView: 4, spaceBetween: 20 },
-                        1024: { slidesPerView: 5, spaceBetween: 24 },
-                        1280: { slidesPerView: 5, spaceBetween: 24 }
-                    }}
-                    className="pb-4"
-                >
-                    {trendingMovies.map((movies) => {
-                        const posterUrl = getImageUrl(movies.poster_path, "w500");
-                        const rating = movies.vote_average ? Number(movies.vote_average).toFixed(1) : "8.5";
-                        const isSaved = watchlist.includes(movies.id);
-                        const year = movies.release_date ? movies.release_date.split("-")[0] : "2024";
+            {/* 3. ANNOUNCEMENT CARDS (Top 3 Spotlight Forecast Briefs) */}
+            <section className="editorial-container py-16 md:py-24">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {spotlightMovies.map((movie) => {
+                        const rating = movie.vote_average ? Number(movie.vote_average).toFixed(1) : "8.5";
+                        const hype = movie.hype_score || `${Math.min(99, Math.round((movie.vote_average || 8) * 10 + 4))}%`;
+                        const year = movie.release_date ? movie.release_date.split("-")[0] : "2025";
+                        const genre = movie.genre_name || "Cinema";
 
                         return (
-                            <SwiperSlide key={movies.id}>
-                                <div
-                                    onClick={() => navigate(`/movie/${movies.id}`)}
-                                    className="group relative cursor-pointer flex flex-col rounded-2xl overflow-hidden bg-white/2 border border-white/8 hover:border-white/20 p-2.5 transition-all duration-300 hover:shadow-[0_12px_40px_rgba(0,0,0,0.7)] hover:-translate-y-1"
-                                >
-                                    {/* Poster Aspect Box */}
-                                    <div className="relative aspect-2/3 rounded-xl overflow-hidden bg-zinc-900">
-                                        <img
-                                            src={posterUrl}
-                                            alt={movies.title}
-                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                            loading="lazy"
-                                        />
-
-                                        {/* Rating Pill */}
-                                        <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md border border-white/10 flex items-center gap-1">
-                                            <span className="material-symbols-outlined text-xs text-amber-400 filled">star</span>
-                                            <span className="text-[11px] font-bold text-white">{rating}</span>
-                                        </div>
-
-                                        {/* Watchlist Toggle Button */}
-                                        <button
-                                            onClick={(e) => toggleWatchlist(movies, e)}
-                                            className={`absolute top-2.5 left-2.5 w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-md transition-all active:scale-90 ${isSaved
-                                                ? "bg-violet-600 text-white shadow-md shadow-violet-600/40"
-                                                : "bg-black/60 text-gray-300 hover:text-white border border-white/10 hover:bg-black/80"
-                                                }`}
-                                            title={isSaved ? "Remove from watchlist" : "Add to watchlist"}
-                                        >
-                                            <span className="material-symbols-outlined text-xs">
-                                                {isSaved ? "check" : "bookmark"}
-                                            </span>
-                                        </button>
-
-                                        {/* Hover Overlay with Play Button */}
-                                        <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                            <div
-                                                onClick={(e) => openTrailer(movies, e)}
-                                                className="pointer-events-none group-hover:pointer-events-auto w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-xl hover:scale-110 transition-transform cursor-pointer"
-                                            >
-                                                <span className="material-symbols-outlined text-2xl filled text-black">play_arrow</span>
-                                            </div>
-                                        </div>
+                            <article
+                                key={movie.id}
+                                className="flex flex-col justify-between rounded-[16px] bg-surface-card p-8"
+                            >
+                                <div className="space-y-4">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="btn-related" aria-hidden="true">···</span>
+                                        <span className="type-caption text-ink-muted">
+                                            {genre} · {year}
+                                        </span>
                                     </div>
 
-                                    {/* Text Info */}
-                                    <div className="pt-3 px-1">
-                                        <h3 className="font-semibold text-sm text-white truncate group-hover:text-violet-300 transition-colors">
-                                            {movies.title}
-                                        </h3>
-                                        <div className="flex items-center justify-between text-xs text-gray-400 mt-1">
-                                            <span>{year}</span>
-                                            <span className="text-[11px] text-gray-500 font-medium">
-                                                {movies.genre_name || "Cinema"}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </SwiperSlide>
-                        );
-                    })}
-                </Swiper>
-            </section>
-
-            
-
-            <section className="max-w-7xl mx-auto px-6 sm:px-10 md:px-14 pt-14 space-y-7">
-
-
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div>
-                        
-                        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                            Upcoming Movies
-                        </h2>
-                        <p className="text-xs text-gray-400 mt-1">
-                            Showing {displayedMovies.length} curated {currentGenreObj.name} cinematic selections
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-3 self-end sm:self-auto">
-                        {selectedGenre !== "all" && (
-                            <button
-                                onClick={() => navigate(`/genre/${selectedGenre}?name=${encodeURIComponent(currentGenreObj.name)}`)}
-                                className="text-xs font-semibold text-violet-400 hover:text-violet-300 flex items-center gap-1 transition-colors cursor-pointer"
-                            >
-                                Full {currentGenreObj.name} Page
-                                <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                            </button>
-                        )}
-
-                        {/* Upcoming Carousel Navigation Controls */}
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => upcomingCardsSwiperRef.current?.slidePrev()}
-                                aria-label="Scroll left"
-                                className="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-xs"
-                            >
-                                <span className="material-symbols-outlined text-lg">chevron_left</span>
-                            </button>
-                            <button
-                                onClick={() => upcomingCardsSwiperRef.current?.slideNext()}
-                                aria-label="Scroll right"
-                                className="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center transition-all cursor-pointer active:scale-95 shadow-xs"
-                            >
-                                <span className="material-symbols-outlined text-lg">chevron_right</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <Swiper
-                    onSwiper={(swiper) => {
-                        upcomingCardsSwiperRef.current = swiper;
-                    }}
-                    spaceBetween={20}
-                    slidesPerView={2}
-                    breakpoints={{
-                        640: { slidesPerView: 3, spaceBetween: 20 },
-                        768: { slidesPerView: 4, spaceBetween: 20 },
-                        1024: { slidesPerView: 5, spaceBetween: 24 },
-                        1280: { slidesPerView: 5, spaceBetween: 24 }
-                    }}
-                    className="pb-4"
-                >
-                    {upcomingMovies.map((movies) => {
-                        const posterUrl = getImageUrl(movies.poster_path, "w500");
-                        const rating = movies.vote_average ? Number(movies.vote_average).toFixed(1) : "8.5";
-                        const isSaved = watchlist.includes(movies.id);
-                        const year = movies.release_date ? movies.release_date.split("-")[0] : "Coming Soon";
-
-                        return (
-                            <SwiperSlide key={movies.id}>
-                                <div
-                                    onClick={() => navigate(`/movie/${movies.id}`)}
-                                    className="group relative cursor-pointer flex flex-col rounded-2xl overflow-hidden bg-white/2 border border-white/8 hover:border-white/20 p-2.5 transition-all duration-300 hover:shadow-[0_12px_40px_rgba(0,0,0,0.7)] hover:-translate-y-1"
-                                >
-                                    {/* Poster Aspect Box */}
-                                    <div className="relative aspect-2/3 rounded-xl overflow-hidden bg-zinc-900">
-                                        <img
-                                            src={posterUrl}
-                                            alt={movies.title}
-                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                            loading="lazy"
-                                        />
-
-                                        {/* Rating Pill */}
-                                        <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md border border-white/10 flex items-center gap-1">
-                                            <span className="material-symbols-outlined text-xs text-amber-400 filled">star</span>
-                                            <span className="text-[11px] font-bold text-white">{rating}</span>
-                                        </div>
-
-                                        {/* Watchlist Toggle Button */}
-                                        <button
-                                            onClick={(e) => toggleWatchlist(movies, e)}
-                                            className={`absolute top-2.5 left-2.5 w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-md transition-all active:scale-90 ${isSaved
-                                                ? "bg-violet-600 text-white shadow-md shadow-violet-600/40"
-                                                : "bg-black/60 text-gray-300 hover:text-white border border-white/10 hover:bg-black/80"
-                                                }`}
-                                            title={isSaved ? "Remove from watchlist" : "Add to watchlist"}
-                                        >
-                                            <span className="material-symbols-outlined text-xs">
-                                                {isSaved ? "check" : "bookmark"}
-                                            </span>
-                                        </button>
-
-                                        {/* Hover Overlay with Play Button */}
-                                        <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                            <div
-                                                onClick={(e) => openTrailer(movies, e)}
-                                                className="pointer-events-none group-hover:pointer-events-auto w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-xl hover:scale-110 transition-transform cursor-pointer"
-                                            >
-                                                <span className="material-symbols-outlined text-2xl filled text-black">play_arrow</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Text Info */}
-                                    <div className="pt-3 px-1">
-                                        <h3 className="font-semibold text-sm text-white truncate group-hover:text-violet-300 transition-colors">
-                                            {movies.title}
-                                        </h3>
-                                        <div className="flex items-center justify-between text-xs text-gray-400 mt-1">
-                                            <span>{year}</span>
-                                            <span className="text-[11px] text-gray-500 font-medium">
-                                                {movies.genre_name || "Cinema"}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </SwiperSlide>
-                        );
-                    })}
-                </Swiper>
-            </section>
-
-
-            
-
-
-
-
-
-            {/* 3. DEDICATED EXPLORE GENRES SHOWCASE CAROUSEL */}
-            {/* <section className="max-w-7xl mx-auto px-6 sm:px-10 md:px-14 pt-16 space-y-6">
-                <div className="flex items-end justify-between">
-                    <div>
-                        <div className="flex items-center gap-2 mb-1.5">
-                            <span className="h-2 w-2 rounded-full bg-violet-400" />
-                            <span className="text-[11px] font-bold uppercase tracking-widest text-violet-400">
-                                Categories & Universes
-                            </span>
-                        </div>
-                        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                            Explore by Genre
-                        </h2>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={() => exploreCardsSwiperRef.current?.slidePrev()}
-                            aria-label="Previous genre"
-                            className="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center transition-all cursor-pointer active:scale-95"
-                        >
-                            <span className="material-symbols-outlined text-lg">chevron_left</span>
-                        </button>
-                        <button
-                            onClick={() => exploreCardsSwiperRef.current?.slideNext()}
-                            aria-label="Next genre"
-                            className="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:border-white/25 hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center transition-all cursor-pointer active:scale-95"
-                        >
-                            <span className="material-symbols-outlined text-lg">chevron_right</span>
-                        </button>
-                    </div>
-                </div>
-
-                <Swiper
-                    onSwiper={(swiper) => {
-                        exploreCardsSwiperRef.current = swiper;
-                    }}
-                    spaceBetween={16}
-                    slidesPerView={2}
-                    breakpoints={{
-                        640: { slidesPerView: 3, spaceBetween: 16 },
-                        768: { slidesPerView: 4, spaceBetween: 18 },
-                        1024: { slidesPerView: 5, spaceBetween: 20 },
-                        1280: { slidesPerView: 6, spaceBetween: 20 }
-                    }}
-                    className="pb-4"
-                >
-                    {EXPLORE_GENRES.map((genre) => (
-                        <SwiperSlide key={genre.id}>
-                            <div
-                                onClick={() => navigate(`/genre/${genre.id}?name=${encodeURIComponent(genre.name)}`)}
-                                className="group relative overflow-hidden rounded-2xl p-5 cursor-pointer border border-white/10 bg-white/3 backdrop-blur-xl transition-all duration-300 hover:scale-104 hover:border-white/25 hover:bg-white/6 hover:shadow-[0_12px_30px_rgba(0,0,0,0.5)] flex flex-col justify-between aspect-square"
-                            >
-                                {/* Liquid Ambient Glow */}
-                                {/* <div className={`absolute -right-1/4 -bottom-1/4 h-2/3 w-2/3 rounded-full bg-linear-to-br ${genre.gradient} blur-[30px] opacity-25 group-hover:opacity-75 group-hover:scale-125 transition-all duration-500`} />
-
-                                <div className="self-start transform group-hover:scale-110 group-hover:-translate-y-1 transition duration-300 relative z-10 w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-white">
-                                    <span className="material-symbols-outlined text-xl">{genre.icon}</span>
-                                </div>
-
-                                <div className="z-10 mt-auto">
-                                    <h3 className="text-sm font-extrabold uppercase tracking-wide text-white drop-shadow-md">
-                                        {genre.name}
+                                    <h3 className="type-heading-sm text-ink">
+                                        {movie.title}
                                     </h3>
-                                    <p className="text-[11px] font-semibold text-gray-400 group-hover:text-violet-300 transition duration-300 mt-1 flex items-center gap-1">
-                                        {genre.count}
-                                        <span className="transform group-hover:translate-x-1 transition-transform duration-300">→</span>
+
+                                    <p className="type-body-sm text-ink-muted line-clamp-3">
+                                        {movie.overview}
                                     </p>
                                 </div>
+
+                                <div className="mt-8">
+                                    <div className="border-t border-hairline h-[51px] flex items-center justify-between px-0.5 type-body">
+                                        <span className="text-ink-muted">Forecast Index</span>
+                                        <span className="font-mono text-[13px] text-ink">{hype}</span>
+                                    </div>
+                                    <div className="border-t border-hairline h-[51px] flex items-center justify-between px-0.5 type-body">
+                                        <span className="text-ink-muted">Audience Score</span>
+                                        <span className="font-mono text-[13px] text-ink">{rating} / 10</span>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => navigate(`/movie/${movie.id}`)}
+                                        className="btn-wide mt-3"
+                                    >
+                                        <span>Read forecast</span>
+                                        <span>→</span>
+                                    </button>
+                                </div>
+                            </article>
+                        );
+                    })}
+                </div>
+            </section>
+
+            {/* 4. TRENDING FILMS (section-count-bar + 4-column article-grid-card) */}
+            <section className="editorial-container pb-20 md:pb-24">
+                <div className="flex flex-col gap-5 pb-6 border-b border-hairline">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="type-label-mono">
+                            <span className="text-ink">{displayedTrending.length}</span>{" "}
+                            <span className="text-ink-subtle">TRENDING FILMS</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/trending")}
+                            className="btn-small"
+                        >
+                            <span>View all</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                    {/* Genre filter pills */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {GENRE_CATEGORIES.map((genre) => (
+                            <button
+                                key={genre.id}
+                                type="button"
+                                onClick={() => setSelectedGenre(genre.id)}
+                                className={selectedGenre === genre.id ? "nav-pill-active" : "nav-pill"}
+                            >
+                                {genre.name}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12 pt-8">
+                    {displayedTrending.map((movie) => {
+                        const posterUrl = getImageUrl(movie.poster_path, "w500");
+                        const rating = movie.vote_average ? Number(movie.vote_average).toFixed(1) : "8.5";
+                        const year = movie.release_date ? movie.release_date.split("-")[0] : "2025";
+                        const isSaved = watchlist.includes(movie.id);
+
+                        return (
+                            <article
+                                key={movie.id}
+                                onClick={() => navigate(`/movie/${movie.id}`)}
+                                className="group cursor-pointer flex flex-col gap-3"
+                            >
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className="btn-related" aria-hidden="true">···</span>
+                                        <span className="type-caption text-ink-muted">
+                                            {year} · {rating}★
+                                        </span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={(e) => toggleWatchlist(movie, e)}
+                                        aria-label={isSaved ? "Remove from watchlist" : "Add to watchlist"}
+                                        title={isSaved ? "Saved in watchlist" : "Save to watchlist"}
+                                        className="btn-icon"
+                                    >
+                                        <span className="material-symbols-outlined text-[15px]">
+                                            {isSaved ? "bookmark_added" : "bookmark_add"}
+                                        </span>
+                                    </button>
+                                </div>
+
+                                <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[4px] bg-surface-card">
+                                    <img
+                                        src={posterUrl}
+                                        alt={movie.title}
+                                        loading="lazy"
+                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                                    />
+                                </div>
+
+                                <h3 className="type-title-sm text-ink group-hover:text-ink-muted transition-colors">
+                                    {movie.title}
+                                </h3>
+                            </article>
+                        );
+                    })}
+                </div>
+            </section>
+
+            {/* 5. UPCOMING RELEASES (section-count-bar + 4-column grid) */}
+            <section className="editorial-container pb-20 md:pb-24">
+                <div className="flex flex-wrap items-center justify-between gap-4 py-6 border-y border-hairline">
+                    <div className="type-label-mono">
+                        <span className="text-ink">{displayedUpcoming.length}</span>{" "}
+                        <span className="text-ink-subtle">UPCOMING RELEASES</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => navigate("/upcoming")}
+                        className="btn-small"
+                    >
+                        <span>Premiere calendar</span>
+                        <span>→</span>
+                    </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12 pt-8">
+                    {displayedUpcoming.map((movie, idx) => {
+                        const posterUrl = getImageUrl(movie.poster_path, "w500");
+                        const releaseDate = movie.release_date || "Coming Soon";
+                        const isSaved = watchlist.includes(movie.id);
+
+                        return (
+                            <article
+                                key={movie.id}
+                                onClick={() => navigate(`/movie/${movie.id}`)}
+                                className="group cursor-pointer flex flex-col gap-3"
+                            >
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2">
+                                        {idx === 0 ? (
+                                            <span className="badge-new">NEW</span>
+                                        ) : (
+                                            <span className="btn-related" aria-hidden="true">···</span>
+                                        )}
+                                        <span className="type-caption text-ink-muted">{releaseDate}</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={(e) => toggleWatchlist(movie, e)}
+                                        aria-label={isSaved ? "Remove from watchlist" : "Add to watchlist"}
+                                        className="btn-icon"
+                                    >
+                                        <span className="material-symbols-outlined text-[15px]">
+                                            {isSaved ? "bookmark_added" : "bookmark_add"}
+                                        </span>
+                                    </button>
+                                </div>
+
+                                <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[4px] bg-surface-card">
+                                    <img
+                                        src={posterUrl}
+                                        alt={movie.title}
+                                        loading="lazy"
+                                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                                    />
+                                </div>
+
+                                <h3 className="type-title-sm text-ink group-hover:text-ink-muted transition-colors">
+                                    {movie.title}
+                                </h3>
+                            </article>
+                        );
+                    })}
+                </div>
+            </section>
+
+            {/* 6. EXPLORE WORK ACROSS GENRES (team-card hairline-ruled grid) */}
+            <section className="editorial-container pb-20 md:pb-24">
+                <h2 className="type-heading-xl text-ink mb-10">
+                    Explore work across genres
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    {EXPLORE_GENRES.map((genre) => (
+                        <button
+                            key={genre.id}
+                            type="button"
+                            onClick={() => navigate(`/genre/${genre.id}?name=${encodeURIComponent(genre.name)}`)}
+                            className="group text-left border-t border-hairline pt-6 flex flex-col gap-3 cursor-pointer"
+                        >
+                            <div className="flex items-center justify-between">
+                                <h3 className="type-heading-sm text-ink group-hover:text-ink-muted transition-colors">
+                                    {genre.name}
+                                </h3>
+                                <span className="type-mono-xs text-ink-subtle">{genre.count}</span>
                             </div>
-                        </SwiperSlide>
+                            <p className="type-body-sm text-ink-muted">{genre.desc}</p>
+                        </button>
                     ))}
-                </Swiper>
-            </section> */}
+                </div>
+            </section>
 
+            {/* 7. EDITORIAL NOTES (testimonial-card on surface-card) */}
+            <section className="editorial-container pb-24">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {EDITORIAL_NOTES.map((note) => (
+                        <blockquote
+                            key={note.source}
+                            className="flex flex-col justify-between rounded-[12px] bg-surface-card p-8"
+                        >
+                            <div>
+                                <div className="pb-4 mb-6 border-b border-hairline type-mono-xs text-ink-muted">
+                                    {note.source}
+                                </div>
+                                <p className="type-body-serif text-ink">
+                                    “{note.quote}”
+                                </p>
+                            </div>
+                            <footer className="mt-8 pt-4 border-t border-hairline">
+                                <div className="type-caption-strong text-ink">{note.author}</div>
+                                <div className="type-caption text-ink-muted">{note.role}</div>
+                            </footer>
+                        </blockquote>
+                    ))}
+                </div>
+            </section>
 
-            {/* 4. TRAILER VIDEO MODAL */}
+            {/* 8. TRAILER MODAL */}
             {activeTrailerTitle && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl p-4 animate-fadeIn"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-surface-dark/80 p-4 animate-fadeIn"
                     onClick={closeTrailer}
                 >
                     <div
-                        className="w-full max-w-4xl bg-[#14151c] rounded-2xl border border-white/15 overflow-hidden shadow-2xl relative"
+                        className="w-full max-w-4xl bg-canvas rounded-[16px] border border-hairline overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-                            <h3 className="font-display font-bold text-base text-white">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-hairline">
+                            <h3 className="type-title-sm text-ink">
                                 {activeTrailerTitle} — Official Trailer
                             </h3>
                             <button
+                                type="button"
                                 onClick={closeTrailer}
-                                className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                                aria-label="Close trailer"
+                                className="btn-icon"
                             >
-                                <span className="material-symbols-outlined text-lg">close</span>
+                                <span className="material-symbols-outlined text-[16px]">close</span>
                             </button>
                         </div>
-                        <div className="aspect-video w-full">
+                        <div className="aspect-video w-full bg-surface-dark">
                             {activeTrailerKey ? (
                                 <iframe
                                     className="w-full h-full"
@@ -785,8 +679,8 @@ function Home() {
                                     allowFullScreen
                                 />
                             ) : (
-                                <p className="flex h-full items-center justify-center p-8 text-center text-sm text-gray-300">
-                                    No trailer available for this movie.
+                                <p className="flex h-full items-center justify-center p-8 text-center type-body-sm text-on-primary/80">
+                                    No trailer available for this film.
                                 </p>
                             )}
                         </div>
