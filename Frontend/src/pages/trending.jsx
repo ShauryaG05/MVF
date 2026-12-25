@@ -42,7 +42,7 @@ function TrendingMovies() {
         if (trendTab === "recent") {
             return new Date(b.release_date || 0) - new Date(a.release_date || 0);
         }
-        return (b.vote_average || 0) - (a.vote_average || 0);
+        return (b.popularity || 0) - (a.popularity || 0);
     });
 
     if (loading) {
