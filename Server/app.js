@@ -10,13 +10,17 @@ const jwt = require("jsonwebtoken");
 const authRoutes = require("./src/routes/auth.js")
 const database = require("./src/config/db.js")
 
+// Production frontend origin(s), comma-separated, e.g. CLIENT_ORIGIN=https://example.com
+const allowedOrigins = (process.env.CLIENT_ORIGIN || "")
+    .split(",")
+    .map((o) => o.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+const localOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
 app.use(cors({
     origin: (origin, callback) => {
-        // Allow requests with no origin (e.g. mobile apps, curl) or localhost dev servers
-        if (!origin || origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1")) {
-            return callback(null, true);
-        }
-        return callback(null, true);
+        // Requests with no origin (curl, mobile apps), localhost dev servers, or the configured frontend
+        callback(null, !origin || localOrigin.test(origin) || allowedOrigins.includes(origin));
     },
     credentials: true
 }));
