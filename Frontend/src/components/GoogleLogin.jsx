@@ -19,7 +19,8 @@ export default function GoogleLogin({ onSuccess }) {
         {
           theme: "filled_black",
           size: "large",
-          width: 380,
+          // Fit the card on narrow screens (Google accepts 200–400px)
+          width: Math.min(380, Math.max(200, googleButtonRef.current.offsetWidth || 380)),
           text: "continue_with",
           shape: "pill"
         }
