@@ -209,6 +209,7 @@ function Home() {
         }
     };
 
+    const selectedGenreName = GENRE_CATEGORIES.find((g) => g.id === selectedGenre)?.name;
     const filteredTrending = trendingMovies.filter((movie) => {
         if (selectedGenre === "all") return true;
         if (movie.genre_ids && Array.isArray(movie.genre_ids)) {
@@ -221,7 +222,7 @@ function Home() {
         return false;
     });
 
-    const displayedTrending = (filteredTrending.length > 0 ? filteredTrending : trendingMovies).slice(0, 8);
+    const displayedTrending = filteredTrending.slice(0, 8);
     const spotlightMovies = movies.slice(0, 3);
     const displayedUpcoming = upcomingMovies.slice(0, 8);
 
@@ -476,6 +477,19 @@ function Home() {
                         ))}
                     </div>
                 </div>
+
+                {displayedTrending.length === 0 && (
+                    <p className="type-body-sm text-ink-muted py-16 text-center">
+                        No {selectedGenreName} films are trending right now.{" "}
+                        <button
+                            type="button"
+                            onClick={() => navigate(`/genre/${selectedGenre}?name=${encodeURIComponent(selectedGenreName)}`)}
+                            className="text-ink font-semibold underline underline-offset-2 cursor-pointer"
+                        >
+                            Browse all {selectedGenreName}
+                        </button>
+                    </p>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12 pt-8">
                     {displayedTrending.map((movie) => {
