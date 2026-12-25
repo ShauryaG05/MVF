@@ -1,86 +1,134 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Logo from "./Logo";
 
+const FOOTER_SECTIONS = [
+    {
+        title: "Explore",
+        links: [
+            { label: "Home Spotlight", to: "/" },
+            { label: "Trending Box Office", to: "/trending" },
+            { label: "Premiere Calendar", to: "/upcoming" },
+            { label: "Search Archive", to: "/search?q=cinema" },
+        ],
+    },
+    {
+        title: "Genres",
+        links: [
+            { label: "Science Fiction", to: "/genre/878?name=Sci-Fi" },
+            { label: "Drama", to: "/genre/18?name=Drama" },
+            { label: "Thriller", to: "/genre/53?name=Thriller" },
+            { label: "Action", to: "/genre/28?name=Action" },
+        ],
+    },
+    {
+        title: "Methodology",
+        links: [
+            { label: "Forecasting Index", to: "/trending" },
+            { label: "Release Tracking", to: "/upcoming" },
+            { label: "Editorial Reviews", to: "/" },
+        ],
+    },
+    {
+        title: "Account",
+        links: [
+            { label: "Sign In", to: "/auth/login" },
+            { label: "Create Account", to: "/auth/signup" },
+        ],
+    },
+    {
+        title: "Terms and policies",
+        links: [
+            { label: "Privacy Policy", to: "/" },
+            { label: "Terms of Service", to: "/" },
+        ],
+    },
+];
+
 function Footer() {
+    const [openSection, setOpenSection] = useState(null);
+
+    const toggleSection = (title) => {
+        setOpenSection((prev) => (prev === title ? null : title));
+    };
+
     return (
-        <footer className="bg-[#07080b] w-full py-16 border-t border-white/6 text-[#e5e2e1] px-4 sm:px-8 md:px-12 mt-auto">
-            <div className="max-w-360 mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
-                {/* Brand Column */}
-                <div className="space-y-3 md:col-span-2">
-                    <Logo size="md" subtitle="" />
-                    <p className="text-xs text-gray-400 max-w-md leading-relaxed">
-                        The next-generation film intelligence and box office discovery platform. Real-time predictions, curated reviews, and theatrical tracking powered by algorithmic analysis.
-                    </p>
-                    <div className="flex items-center gap-2 pt-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">
-                            Systems Operational • Live Sync
-                        </span>
+        <footer className="bg-surface-dark text-ink-subtle w-full py-16 md:py-24 mt-auto">
+            <div className="editorial-container">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 pb-16">
+                    {/* Left column: Brand & Mission */}
+                    <div className="lg:col-span-5 flex flex-col justify-between gap-8">
+                        <div className="space-y-5">
+                            <Logo size="md" variant="dark" />
+                            <p className="font-serif text-[17px] leading-[25.5px] text-on-primary max-w-md">
+                                Film intelligence and box office forecasting that put editorial clarity at the center.
+                            </p>
+                            <p className="type-caption text-ink-subtle max-w-md">
+                                Real-time theatrical tracking, curated critiques, and audience sentiment analysis.
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-2.5">
+                            <span className="h-1.5 w-1.5 rounded-full bg-on-primary" />
+                            <span className="type-mono-xs text-ink-faint">
+                                Systems Operational • Live TMDB Sync
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Right column: Accordion rows (52px tall, 1px hairline-dark top rule) */}
+                    <div className="lg:col-span-7 border-b border-hairline-dark">
+                        {FOOTER_SECTIONS.map((section) => {
+                            const isOpen = openSection === section.title;
+                            return (
+                                <div key={section.title} className="border-t border-hairline-dark">
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleSection(section.title)}
+                                        aria-expanded={isOpen}
+                                        className="flex h-[52px] w-full items-center justify-between py-3 text-left text-[17px] text-ink-subtle hover:text-on-primary transition-colors cursor-pointer"
+                                    >
+                                        <span>{section.title}</span>
+                                        <span
+                                            className={`material-symbols-outlined text-[18px] transition-transform duration-200 ${
+                                                isOpen ? "rotate-180 text-on-primary" : ""
+                                            }`}
+                                        >
+                                            expand_more
+                                        </span>
+                                    </button>
+
+                                    {isOpen && (
+                                        <ul className="pb-4 pt-1 flex flex-wrap gap-x-6 gap-y-2">
+                                            {section.links.map((item) => (
+                                                <li key={item.label}>
+                                                    <Link
+                                                        to={item.to}
+                                                        className="type-caption text-on-primary/80 hover:text-on-primary transition-colors"
+                                                    >
+                                                        {item.label}
+                                                    </Link>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
 
-                {/* Explore Links */}
-                <div className="space-y-3">
-                    <h4 className="text-xs font-bold uppercase tracking-widest text-violet-400">
-                        Explore
-                    </h4>
-                    <ul className="space-y-2 text-xs text-gray-400">
-                        <li>
-                            <Link to="/" className="hover:text-white transition-colors">
-                                Home Spotlight
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/trending" className="hover:text-white transition-colors">
-                                Trending Box Office
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/upcoming" className="hover:text-white transition-colors">
-                                Premiere Calendar
-                            </Link>
-                        </li>
-                        <li>
-                            <Link to="/genre/878?name=Sci-Fi" className="hover:text-white transition-colors">
-                                Sci-Fi & Speculative
-                            </Link>
-                        </li>
-                    </ul>
+                {/* Bottom bar */}
+                <div className="pt-8 border-t border-hairline-dark flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-6">
+                        <span className="type-micro text-ink-subtle">
+                            © {new Date().getFullYear()} MovieForecasts (MVF). All rights reserved.
+                        </span>
+                    </div>
+                    <span className="type-mono-xs text-ink-faint">
+                        EDITORIAL FILM RESEARCH ARCHIVE
+                    </span>
                 </div>
-
-                {/* Platform & Legal */}
-                <div className="space-y-3">
-                    <h4 className="text-xs font-bold uppercase tracking-widest text-violet-400">
-                        Platform
-                    </h4>
-                    <ul className="space-y-2 text-xs text-gray-400">
-                        <li>
-                            <a href="#about" className="hover:text-white transition-colors">
-                                About Intelligence Engine
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#privacy" className="hover:text-white transition-colors">
-                                Privacy Policy
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#terms" className="hover:text-white transition-colors">
-                                Terms of Service
-                            </a>
-                        </li>
-                        <li>
-                            <Link to="/auth/signup" className="hover:text-white transition-colors">
-                                Join MVF Membership
-                            </Link>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div className="max-w-360 mx-auto pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-                <p>© {new Date().getFullYear()} MovieForecasts (MVF). All rights reserved.</p>
-                <p className="text-[11px]">Designed with precision for film connoisseurs.</p>
             </div>
         </footer>
     );
