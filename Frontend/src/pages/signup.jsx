@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import GoogleLogin from "../components/GoogleLogin";
 import Logo from "../components/Logo";
@@ -12,15 +12,8 @@ export default function Signup() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
-    const [mounted, setMounted] = useState(false);
 
     const navigate = useNavigate();
-
-    // Trigger smooth entrance animation on mount
-    useEffect(() => {
-        const timer = setTimeout(() => setMounted(true), 50);
-        return () => clearTimeout(timer);
-    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -42,17 +35,15 @@ export default function Signup() {
             const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4400";
             const res = await fetch(`${backendUrl}/auth/signup`, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                headers: { "Content-Type": "application/json" },
                 credentials: "include",
                 body: JSON.stringify({
                     name,
                     username,
                     email,
                     password,
-                    conpass: confirmPassword
-                })
+                    conpass: confirmPassword,
+                }),
             });
 
             const data = await res.json();
@@ -77,237 +68,155 @@ export default function Signup() {
     };
 
     return (
-        <div className="min-h-screen bg-[#131314] text-[#e5e2e3] flex flex-col justify-center items-center p-4 sm:p-8 relative overflow-hidden font-sans selection:bg-violet-500/30 selection:text-violet-200">
-            {/* Ambient Background Orbs & Radial Grid */}
-            <div className="absolute top-[-15%] left-1/2 -translate-x-1/2 w-160 h-160 bg-violet-600/15 rounded-full blur-[150px] pointer-events-none animate-glow-pulse" />
-            <div className="absolute bottom-[-15%] right-[-10%] w-130 h-130 bg-emerald-500/10 rounded-full blur-[150px] pointer-events-none animate-glow-pulse" style={{ animationDelay: '4s' }} />
-            <div className="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] bg-size-[24px_24px] pointer-events-none opacity-50" />
-
-            <div 
-                className={`w-full max-w-md relative z-10 space-y-6 transition-all duration-700 ease-out transform ${
-                    mounted ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-6 scale-95"
-                }`}
-            >
-                {/* Centered Brand Header */}
-                <div className="flex flex-col items-center text-center space-y-3">
-                    <Logo size="lg" subtitle="AI Intelligence Platform" />
+        <div className="min-h-screen bg-canvas text-ink flex flex-col justify-center items-center p-4 sm:p-8 font-sans">
+            <div className="w-full max-w-md space-y-8 animate-fadeIn">
+                <div className="flex flex-col items-center text-center">
+                    <Logo size="lg" subtitle="Editorial Film Research" />
                 </div>
 
-                {/* Main Centered Signup Card */}
-                <div className="relative bg-[#1c1b1c]/80 border border-white/10 backdrop-blur-2xl p-6 sm:p-8 rounded-2xl shadow-2xl space-y-6 overflow-hidden">
-                    
-                    {/* Sleek Static Top Border Accent Line */}
-                    <div className="absolute top-0 inset-x-8 h-px bg-linear-to-r from-transparent via-violet-500/60 to-transparent pointer-events-none" />
-
-                    {/* Active Loading Progress Bar (only during submission) */}
-                    {loading && (
-                        <div className="absolute top-0 left-0 right-0 h-0.75 bg-linear-to-r from-violet-600 via-indigo-400 to-emerald-400 animate-shimmer z-20" />
-                    )}
-
-                    {/* Header */}
-                    <div className="space-y-1.5 text-center sm:text-left">
-                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">Create your account</h1>
-                        <p className="text-xs sm:text-sm text-gray-400">Join MovieForecasts to explore real-time predictions.</p>
+                <div className="rounded-[16px] bg-surface-card border border-hairline p-8 space-y-6">
+                    <div className="space-y-1.5">
+                        <h1 className="type-heading-md text-ink">Create your account</h1>
+                        <p className="type-body-sm text-ink-muted">
+                            Join MovieForecasts to track theatrical predictions and curated watchlists.
+                        </p>
                     </div>
 
-                    {/* Error Banner */}
                     {error && (
-                        <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2.5 animate-fadeIn">
-                            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
+                        <div className="p-3 rounded-[8px] bg-surface-strong border border-hairline-strong text-ink text-xs flex items-center gap-2">
+                            <span className="material-symbols-outlined text-[16px] text-ink">error</span>
                             <span>{error}</span>
                         </div>
                     )}
 
-                    {/* Success Banner */}
                     {success && (
-                        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-center gap-2.5 animate-fadeIn">
-                            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
+                        <div className="p-3 rounded-[8px] bg-surface-strong border border-hairline-strong text-ink text-xs flex items-center gap-2">
+                            <span className="material-symbols-outlined text-[16px] text-ink">check_circle</span>
                             <span>{success}</span>
                         </div>
                     )}
 
-                    {/* Form */}
                     <form onSubmit={handleSubmit} className="space-y-4">
-                        {/* Full Name */}
                         <div className="space-y-1.5">
-                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-300" htmlFor="name">
+                            <label className="block type-mono-xs text-ink-muted" htmlFor="name">
                                 Full Name
                             </label>
-                            <div className="relative group">
-                                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-500 group-focus-within:text-violet-400 transition-colors">
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                    </svg>
-                                </span>
-                                <input
-                                    id="name"
-                                    type="text"
-                                    placeholder="John Doe"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    required
-                                    className="w-full bg-[#131314] border border-white/10 rounded-xl py-3 pl-11 pr-4 text-white text-sm placeholder-gray-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 focus:outline-none transition-all"
-                                />
-                            </div>
+                            <input
+                                id="name"
+                                type="text"
+                                placeholder="John Doe"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                required
+                                className="w-full h-10 bg-canvas border border-hairline rounded-[8px] px-3.5 text-ink text-sm placeholder:text-ink-subtle focus:border-hairline-strong focus:outline-none"
+                            />
                         </div>
 
-                        {/* Username */}
                         <div className="space-y-1.5">
-                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-300" htmlFor="username">
+                            <label className="block type-mono-xs text-ink-muted" htmlFor="username">
                                 Username
                             </label>
-                            <div className="relative group">
-                                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-500 group-focus-within:text-violet-400 transition-colors">
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                                    </svg>
-                                </span>
-                                <input
-                                    id="username"
-                                    type="text"
-                                    placeholder="johndoe"
-                                    value={username}
-                                    onChange={(e) => setUsername(e.target.value)}
-                                    required
-                                    className="w-full bg-[#131314] border border-white/10 rounded-xl py-3 pl-11 pr-4 text-white text-sm placeholder-gray-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 focus:outline-none transition-all"
-                                />
-                            </div>
+                            <input
+                                id="username"
+                                type="text"
+                                placeholder="johndoe"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                required
+                                className="w-full h-10 bg-canvas border border-hairline rounded-[8px] px-3.5 text-ink text-sm placeholder:text-ink-subtle focus:border-hairline-strong focus:outline-none"
+                            />
                         </div>
 
-                        {/* Email Address */}
                         <div className="space-y-1.5">
-                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-300" htmlFor="email">
+                            <label className="block type-mono-xs text-ink-muted" htmlFor="email">
                                 Email Address
                             </label>
-                            <div className="relative group">
-                                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-500 group-focus-within:text-violet-400 transition-colors">
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                    </svg>
-                                </span>
-                                <input
-                                    id="email"
-                                    type="email"
-                                    placeholder="name@example.com"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
-                                    className="w-full bg-[#131314] border border-white/10 rounded-xl py-3 pl-11 pr-4 text-white text-sm placeholder-gray-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 focus:outline-none transition-all"
-                                />
-                            </div>
+                            <input
+                                id="email"
+                                type="email"
+                                placeholder="name@example.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                                className="w-full h-10 bg-canvas border border-hairline rounded-[8px] px-3.5 text-ink text-sm placeholder:text-ink-subtle focus:border-hairline-strong focus:outline-none"
+                            />
                         </div>
 
-                        {/* Password */}
                         <div className="space-y-1.5">
-                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-300" htmlFor="password">
+                            <label className="block type-mono-xs text-ink-muted" htmlFor="password">
                                 Password
                             </label>
-                            <div className="relative group">
-                                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-500 group-focus-within:text-violet-400 transition-colors">
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                    </svg>
-                                </span>
-                                <input
-                                    id="password"
-                                    type="password"
-                                    placeholder="••••••••"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                    className="w-full bg-[#131314] border border-white/10 rounded-xl py-3 pl-11 pr-4 text-white text-sm placeholder-gray-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 focus:outline-none transition-all"
-                                />
-                            </div>
+                            <input
+                                id="password"
+                                type="password"
+                                placeholder="••••••••"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                className="w-full h-10 bg-canvas border border-hairline rounded-[8px] px-3.5 text-ink text-sm placeholder:text-ink-subtle focus:border-hairline-strong focus:outline-none"
+                            />
                         </div>
 
-                        {/* Confirm Password */}
                         <div className="space-y-1.5">
-                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-300" htmlFor="confirmPassword">
+                            <label className="block type-mono-xs text-ink-muted" htmlFor="confirmPassword">
                                 Confirm Password
                             </label>
-                            <div className="relative group">
-                                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-500 group-focus-within:text-violet-400 transition-colors">
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                    </svg>
-                                </span>
-                                <input
-                                    id="confirmPassword"
-                                    type="password"
-                                    placeholder="••••••••"
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    required
-                                    className="w-full bg-[#131314] border border-white/10 rounded-xl py-3 pl-11 pr-4 text-white text-sm placeholder-gray-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 focus:outline-none transition-all"
-                                />
-                            </div>
+                            <input
+                                id="confirmPassword"
+                                type="password"
+                                placeholder="••••••••"
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                required
+                                className="w-full h-10 bg-canvas border border-hairline rounded-[8px] px-3.5 text-ink text-sm placeholder:text-ink-subtle focus:border-hairline-strong focus:outline-none"
+                            />
                         </div>
 
-                        {/* Primary Submit CTA */}
                         <div className="pt-2">
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full py-3.5 px-6 rounded-xl bg-linear-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-[0.99] text-white font-semibold text-xs uppercase tracking-[0.15em] transition-all duration-200 shadow-lg shadow-violet-600/25 hover:shadow-violet-600/40 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden"
+                                className="btn-primary w-full disabled:opacity-50"
                             >
-                                {loading ? (
-                                    <>
-                                        <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
-                                        <span>Creating Account...</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <span>Create Account</span>
-                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                        </svg>
-                                    </>
-                                )}
+                                {loading ? "Creating account..." : "Create account"}
                             </button>
                         </div>
                     </form>
 
-                    {/* Divider */}
-                    <div className="relative my-4">
+                    <div className="relative my-2">
                         <div className="absolute inset-0 flex items-center">
-                            <div className="w-full border-t border-white/10"></div>
+                            <div className="w-full border-t border-hairline" />
                         </div>
-                        <div className="relative flex justify-center text-xs">
-                            <span className="px-3 bg-[#1c1b1c] text-gray-500 uppercase tracking-widest text-[10px] font-semibold">Or register with</span>
+                        <div className="relative flex justify-center">
+                            <span className="px-3 bg-surface-card type-mono-xs text-ink-subtle">
+                                Or register with
+                            </span>
                         </div>
                     </div>
 
-                    {/* Google OAuth */}
                     <div className="w-full flex justify-center">
-                        <GoogleLogin onSuccess={(data) => {
-                            if (data.success) {
-                                setSuccess("Google authentication successful! Redirecting...");
-                                setTimeout(() => navigate("/"), 1200);
-                            }
-                        }} />
+                        <GoogleLogin
+                            onSuccess={(data) => {
+                                if (data.success) {
+                                    setSuccess("Google authentication successful! Redirecting...");
+                                    setTimeout(() => navigate("/"), 1200);
+                                }
+                            }}
+                        />
                     </div>
 
-                    {/* Link to Login */}
-                    <div className="text-center pt-2 border-t border-white/5">
-                        <p className="text-xs sm:text-sm text-gray-400">
+                    <div className="text-center pt-4 border-t border-hairline">
+                        <p className="type-caption text-ink-muted">
                             Already have an account?{" "}
-                            <Link to="/auth/login" className="text-violet-400 hover:text-violet-300 font-semibold hover:underline transition-all">
+                            <Link to="/auth/login" className="text-ink font-semibold underline underline-offset-2">
                                 Log in here
                             </Link>
                         </p>
                     </div>
                 </div>
 
-                {/* Footer copyright */}
-                <div className="text-center text-xs text-gray-500 pt-2">
-                    <span>© {new Date().getFullYear()} MovieForecasts Inc. All rights reserved.</span>
+                <div className="text-center type-micro text-ink-subtle">
+                    © {new Date().getFullYear()} MovieForecasts (MVF). All rights reserved.
                 </div>
             </div>
         </div>
