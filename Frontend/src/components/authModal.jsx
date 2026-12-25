@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
 function AuthModal({ isOpen, onClose, initialMode = "signin" }) {
-  const [mode, setMode] = useState(initialMode); // "signin" | "signup"
+  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -26,44 +26,47 @@ function AuthModal({ isOpen, onClose, initialMode = "signin" }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fadeIn">
-      <div className="w-full max-w-md bg-surface-container border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl relative">
-        
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-surface-dark/65 p-4 animate-fadeIn"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md bg-canvas border border-hairline rounded-[16px] p-6 sm:p-8 relative"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+        <div className="flex items-center justify-between border-b border-hairline pb-4 mb-6">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
-              MVF Account Pass
-            </span>
-            <h2 className="font-display text-2xl font-bold text-primary">
-              {mode === "signin" ? "Sign In to MVF" : "Create Account"}
+            <span className="type-mono-xs text-ink-muted">MVF ACCOUNT PASS</span>
+            <h2 className="type-heading-sm text-ink mt-0.5">
+              {mode === "signin" ? "Sign in to MVF" : "Create account"}
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Close modal"
+            className="btn-icon"
           >
-            <span className="material-symbols-outlined text-xl">close</span>
+            <span className="material-symbols-outlined text-[16px]">close</span>
           </button>
         </div>
 
         {isSubmitted ? (
-          <div className="py-12 flex flex-col items-center text-center space-y-3">
-            <span className="material-symbols-outlined text-5xl text-emerald-400 animate-bounce">
-              check_circle
-            </span>
-            <h3 className="font-display text-xl font-semibold text-white">
-              {mode === "signin" ? "Welcome Back!" : "Account Created!"}
+          <div className="py-10 flex flex-col items-center text-center space-y-3">
+            <span className="material-symbols-outlined text-4xl text-ink">check_circle</span>
+            <h3 className="type-heading-sm text-ink">
+              {mode === "signin" ? "Welcome back" : "Account created"}
             </h3>
-            <p className="text-xs text-on-surface-variant">
-              Redirecting to your cinematic intelligence portal...
+            <p className="type-caption text-ink-muted">
+              Redirecting to your film research portal...
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === "signup" && (
               <div>
-                <label className="block text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">
+                <label className="block type-mono-xs text-ink-muted mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -72,13 +75,13 @@ function AuthModal({ isOpen, onClose, initialMode = "signin" }) {
                   placeholder="Elena Rostova"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-surface-container-low text-white text-sm rounded-lg px-4 py-3 border border-white/10 focus:border-white focus:outline-none transition-colors"
+                  className="w-full h-10 bg-surface-card text-ink text-sm rounded-[8px] px-3.5 border border-hairline focus:border-hairline-strong focus:outline-none"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">
+              <label className="block type-mono-xs text-ink-muted mb-1.5">
                 Email Address
               </label>
               <input
@@ -87,12 +90,12 @@ function AuthModal({ isOpen, onClose, initialMode = "signin" }) {
                 placeholder="cinematographer@domain.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-surface-container-low text-white text-sm rounded-lg px-4 py-3 border border-white/10 focus:border-white focus:outline-none transition-colors"
+                className="w-full h-10 bg-surface-card text-ink text-sm rounded-[8px] px-3.5 border border-hairline focus:border-hairline-strong focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-on-surface-variant mb-1 uppercase tracking-wider">
+              <label className="block type-mono-xs text-ink-muted mb-1.5">
                 Password
               </label>
               <input
@@ -101,28 +104,24 @@ function AuthModal({ isOpen, onClose, initialMode = "signin" }) {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-surface-container-low text-white text-sm rounded-lg px-4 py-3 border border-white/10 focus:border-white focus:outline-none transition-colors"
+                className="w-full h-10 bg-surface-card text-ink text-sm rounded-[8px] px-3.5 border border-hairline focus:border-hairline-strong focus:outline-none"
               />
             </div>
 
-            <button
-              type="submit"
-              className="w-full py-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-body font-semibold text-sm hover:scale-[1.01] active:scale-95 transition-all shadow-[0_0_15px_rgba(59,130,246,0.35)] cursor-pointer mt-2"
-            >
-              {mode === "signin" ? "Sign In" : "Register Pass"}
+            <button type="submit" className="btn-primary w-full mt-2">
+              {mode === "signin" ? "Sign in" : "Register pass"}
             </button>
 
-            {/* Toggle Mode Footer */}
-            <div className="pt-4 border-t border-white/10 text-center text-xs text-on-surface-variant">
+            <div className="pt-4 border-t border-hairline text-center type-caption text-ink-muted">
               {mode === "signin" ? (
                 <p>
-                  Don't have an MVF Pass?{" "}
+                  Don&apos;t have an MVF Pass?{" "}
                   <button
                     type="button"
                     onClick={() => setMode("signup")}
-                    className="text-white font-semibold underline hover:opacity-80"
+                    className="text-ink font-semibold underline underline-offset-2 cursor-pointer"
                   >
-                    Register Now
+                    Register now
                   </button>
                 </p>
               ) : (
@@ -131,9 +130,9 @@ function AuthModal({ isOpen, onClose, initialMode = "signin" }) {
                   <button
                     type="button"
                     onClick={() => setMode("signin")}
-                    className="text-white font-semibold underline hover:opacity-80"
+                    className="text-ink font-semibold underline underline-offset-2 cursor-pointer"
                   >
-                    Sign In
+                    Sign in
                   </button>
                 </p>
               )}
