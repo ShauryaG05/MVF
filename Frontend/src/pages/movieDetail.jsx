@@ -86,7 +86,6 @@ function MovieDetail() {
 
     useEffect(() => {
         fetchMovie();
-        window.scrollTo(0, 0);
     }, [movieId]);
 
     useEffect(() => {
